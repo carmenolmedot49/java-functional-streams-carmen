@@ -14,9 +14,17 @@ public class Album {
         this.songs = songs;
     }
 
-    public String getTitle()      { return title; }
-    public int getYear()          { return year; }
-    public List<Song> getSongs()  { return songs; }
+    public String getTitle() {
+        return title;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    public List<Song> getSongs() {
+        return songs;
+    }
 
     @Override
     public String toString() {

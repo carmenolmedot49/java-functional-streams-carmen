@@ -1,12 +1,24 @@
 package com.debuggeandoideas.excerices;
 
+import com.debuggeandoideas.data.DBMusic;
+import com.debuggeandoideas.dtos.Album;
+import com.debuggeandoideas.dtos.Artist;
+import com.debuggeandoideas.excerices.StreamExercises;
+
+
+
 import com.debuggeandoideas.dtos.Artist;
 import com.debuggeandoideas.dtos.ArtistSummary;
 import com.debuggeandoideas.dtos.Song;
 
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 public class StreamExercises {
+
+    final List<Artist> artists = DBMusic.ARTISTS;
 
     // ════════════════════════════════════════════════════════════════
     // CLASE 2 — filter + map
@@ -23,7 +35,11 @@ public class StreamExercises {
      * <p>     * @return List<String> con los nombres de artistas de Rock
      */
     public List<String> getRockArtistNames() {
-        throw new UnsupportedOperationException("Implementar ejercicio 2.1");
+
+        return artists.stream()
+                .filter(artist -> artist.getGenre().equals("Rock"))
+                .map(Artist::getName)
+                .toList();
     }
 
     /**
@@ -36,8 +52,12 @@ public class StreamExercises {
      *   [ArtistSummary{name="The Beatles", country="UK"}, ...]
      * <p>     * @return List<ArtistSummary> de artistas con más de un álbum
      */
+
     public List<ArtistSummary> getArtistsWithMultipleAlbums() {
-        throw new UnsupportedOperationException("Implementar ejercicio 2.2");
+        return artists.stream()
+                .filter(artist -> artist.getAlbums().size() > 2)
+                .map(artist -> new ArtistSummary(artist.getName(), artist.getCountry()))
+                .toList();
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -54,9 +74,13 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   ["Abbey Road", "Let It Be", "Led Zeppelin IV", ...]
      * <p>     * @return List<String> con todos los títulos de álbumes
-     */
+     * */
+
     public List<String> getAllAlbumTitles() {
-        throw new UnsupportedOperationException("Implementar ejercicio 3.1");
+        return artists.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .map(Album::getTitle)
+                .toList();
     }
 
     /**
@@ -69,9 +93,14 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   [Song{title="Thriller"}, Song{title="Billie Jean"}, ...]
      * <p>     * @return List<Song> con todas las canciones del género Pop
-     */
+     * */
+
     public List<Song> getAllSongsFromPopArtists() {
-        throw new UnsupportedOperationException("Implementar ejercicio 3.2");
+        return artists.stream()
+                .filter(artist -> artist.getGenre().equals("Pop"))
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .toList();
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -86,9 +115,14 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   ["Electronic", "Hip-Hop", "Jazz", "Latin", "Pop", "Rock", "Soul"]
      * <p>     * @return List<String> con géneros únicos ordenados
-     */
+     * */
+
     public List<String> getUniqueGenresSorted() {
-        throw new UnsupportedOperationException("Implementar ejercicio 4.1");
+        return artists.stream()
+                .map(Artist::getGenre)
+                .distinct()
+                .sorted()
+                .toList();
     }
 
     /**
@@ -101,8 +135,24 @@ public class StreamExercises {
      */
 
     public List<Artist> getArtistsPage2() {
-        throw new UnsupportedOperationException("Implementar ejercicio 4.2");
+        return artists.stream()
+                .sorted(Comparator.comparing(Artist::getName))
+                .skip(5)
+                .limit(5)
+                .toList();
+
     }
+
+    // EXTRA: ¿Aparece tu artista favorito? Este espacio es para buscar por nombre a tu artista favorito en la base de datos DBMusic
+
+    public List<Artist> artistaFavorito() {
+        return artists.stream()
+                .filter(artist -> artist.getName().equalsIgnoreCase("Miley"))
+                .distinct()
+                .toList();
+
+    }
+
 
     // ════════════════════════════════════════════════════════════════
     // CLASE 5 — count + min + max + findFirst + findAny
@@ -116,9 +166,13 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   12
      * <p>     * @return long con la cantidad de artistas de USA
-     */
+     * */
+
     public long countUSAArtists() {
-        throw new UnsupportedOperationException("Implementar ejercicio 5.1");
+        return artists.stream()
+                .filter(artist -> artist.getCountry().equalsIgnoreCase("USA"))
+                .count();
+
     }
 
     /**
@@ -131,9 +185,22 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   Optional[Song{title="Freddie Freeloader", duration=583s}]
      * <p>     * @return Optional<Song> con la canción más larga
-     */
+     * */
+
     public Optional<Song> getLongestSong() {
-        throw new UnsupportedOperationException("Implementar ejercicio 5.2");
+        return artists.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .max(Comparator.comparingInt(Song::getDurationSeconds));
+
+    }
+
+    public Optional<Song> getShortestSong() {
+        return artists.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .min(Comparator.comparingInt(Song::getDurationSeconds));
+
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -148,9 +215,12 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   true
      * <p>     * @return boolean — true si todos los artistas de Jazz son de USA
-     */
+     * */
+
     public boolean areAllJazzArtistsFromUSA() {
-        throw new UnsupportedOperationException("Implementar ejercicio 6.1");
+        return artists.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Jazz"))
+                .allMatch(artist -> artist.getCountry().equalsIgnoreCase("USA"));
     }
 
     /**
@@ -164,10 +234,16 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   87_430_000_000
      * <p>     * @return long con el total de reproducciones
-     */
+     * */
+
     public long getTotalReproductions() {
-        throw new UnsupportedOperationException("Implementar ejercicio 6.2");
+       return artists.stream()
+               .flatMap(artist -> artist.getAlbums().stream())
+               .flatMap(album -> album.getSongs().stream())
+               .mapToLong(Song::getReproductions)
+               .reduce(0L, Long::sum);
     }
+
 
     // ════════════════════════════════════════════════════════════════
     // CLASE 7 — toList + toSet + toArray
@@ -181,9 +257,12 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   {UK, USA, France, Canada, Colombia, Puerto Rico}
      * <p>     * @return Set<String> con los países únicos
-     */
+     * */
+
     public Set<String> getUniqueCountries() {
-        throw new UnsupportedOperationException("Implementar ejercicio 7.1");
+        return artists.stream()
+                .map(Artist::getCountry)
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -194,9 +273,15 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   ["Kendrick Lamar", "Kanye West", "Jay-Z", "Eminem", "Drake"]
      * <p>     * @return String[] con los nombres ordenados descendente
-     */
+     * */
+
     public String[] getHipHopArtistsSortedDesc() {
-        throw new UnsupportedOperationException("Implementar ejercicio 7.2");
+        return artists.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Hip-Hop"))
+                .map(Artist::getName)
+                .sorted(Comparator.reverseOrder())
+                .toArray(String[]::new);
+
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -211,9 +296,15 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   OptionalDouble[284.5]
      * <p>     * @return OptionalDouble con el promedio de duración
-     */
+     * */
+
     public OptionalDouble getAverageSongDuration() {
-        throw new UnsupportedOperationException("Implementar ejercicio 8.1");
+        return artists.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .mapToLong(song -> (long) song.getDurationSeconds())
+                .average();
+
     }
 
     /**
@@ -226,9 +317,16 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   LongSummaryStatistics{count=18, sum=..., min=..., max=..., average=...}
      * <p>     * @return LongSummaryStatistics de reproducciones del género Pop
-     */
+     * */
+
     public LongSummaryStatistics getPopReproductionStats() {
-        throw new UnsupportedOperationException("Implementar ejercicio 8.2");
+        return artists.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Pop"))
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .mapToLong(Song::getReproductions)
+                .summaryStatistics();
+
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -244,7 +342,7 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   ["Adele", "Amy Winehouse", "Aphex Twin", "Aretha Franklin", ...]
      * <p>     * @return List<Artist> con artistas cuyo nombre empieza antes de "M"
-     */
+
     public List<Artist> getArtistsBeforeM() {
         throw new UnsupportedOperationException("Implementar ejercicio 9.1");
     }
@@ -259,7 +357,7 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   [Artist con 2 álbumes, Artist con 2 álbumes, ...]
      * <p>     * @return List<Artist> con artistas que tienen más de un álbum
-     */
+
     public List<Artist> getArtistsWithMoreThanOneAlbum() {
         throw new UnsupportedOperationException("Implementar ejercicio 9.2");
     }
@@ -272,7 +370,7 @@ public class StreamExercises {
      *   Optional[Artist{name="The Beatles"}]
      *
      * @return Optional<Artist> con el primer artista que contenga "The"
-     */
+
     public Optional<Artist> findFirstArtistWithThe() {
         throw new UnsupportedOperationException("Implementar ejercicio 10.1");
     }
@@ -284,9 +382,10 @@ public class StreamExercises {
      * Operadores: filter + findAny
      *
      * @return Optional<Artist> con cualquier artista de Jazz
-     */
+
     public Optional<Artist> findAnyJazzArtist() {
         throw new UnsupportedOperationException("Implementar ejercicio 10.2");
     }
+    */
 
 }
