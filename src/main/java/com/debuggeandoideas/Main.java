@@ -119,7 +119,7 @@ public class Main {
 
         System.out.println(" ");
         System.out.println("EJERCICIO 7.1 — SENCILLO: Países de los artistas que aparecen en la base de datos");
-        System.out.println(streamExercises.getUniqueCountries());
+        streamExercises.getUniqueCountries().forEach(System.out::println);
 
 
         // EJERCICIO 7.2 — INTERMEDIO
@@ -141,8 +141,37 @@ public class Main {
         //EJERCICIO 8.2 — INTERMEDIO
 
         System.out.println(" ");
-        System.out.println("EJERCICIO 8.2 — INTERMEDIO: Resumen de todas las canciones del género \"Pop\"");
+        System.out.println("EJERCICIO 8.2 — INTERMEDIO: Resumen estadístico de todas las canciones del género \"Pop\"");
         System.out.println(streamExercises.getPopReproductionStats());
+
+
+        // EJERCICIO 9.1 — SENCILLO
+
+        System.out.println(" ");
+        System.out.println("EJERCICIO 9.1 — SENCILLO: Nombres de artistas que empiezan por una letra anterior a la M");
+        streamExercises.getArtistsBeforeM().forEach(System.out::println);
+
+
+
+        // EJERCICIO 9.2 — INTERMEDIO
+
+        System.out.println(" ");
+        System.out.println("EJERCICIO 9.2 — INTERMEDIO: Artistas con más de un álbum ordenados de menor a mayor.");
+        streamExercises.getArtistsWithMoreThanOneAlbum().forEach(System.out::println);
+
+
+        // EJERCICIO 10.1 — SENCILLO
+
+        System.out.println(" ");
+        System.out.println("EJERCICIO 10.1 — SENCILLO: Primer artista cuyo nombre contenga la palabra \"The\".");
+        //System.out.println(streamExercises.getPopReproductionStats());
+
+
+        // EJERCICIO 10.2 — SENCILLO
+
+        System.out.println(" ");
+        System.out.println("EJERCICIO 10.2 — SENCILLO: Cualquier artista del género \"Jazz\".");
+        //System.out.println(streamExercises.getPopReproductionStats());
 
     }
 }

@@ -262,7 +262,7 @@ public class StreamExercises {
     public Set<String> getUniqueCountries() {
         return artists.stream()
                 .map(Artist::getCountry)
-                .collect(Collectors.toSet());
+                    .collect(Collectors.toSet());
     }
 
     /**
@@ -342,9 +342,14 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   ["Adele", "Amy Winehouse", "Aphex Twin", "Aretha Franklin", ...]
      * <p>     * @return List<Artist> con artistas cuyo nombre empieza antes de "M"
+     * */
 
     public List<Artist> getArtistsBeforeM() {
-        throw new UnsupportedOperationException("Implementar ejercicio 9.1");
+        return artists.stream()
+                .sorted(Comparator.comparing(Artist::getName))
+                .takeWhile(artist -> artist.getName().compareTo("M") < 0)
+                .toList();
+
     }
 
     /**
@@ -357,9 +362,13 @@ public class StreamExercises {
      * <p>     * Ejemplo de salida esperada:
      *   [Artist con 2 álbumes, Artist con 2 álbumes, ...]
      * <p>     * @return List<Artist> con artistas que tienen más de un álbum
+     * */
 
     public List<Artist> getArtistsWithMoreThanOneAlbum() {
-        throw new UnsupportedOperationException("Implementar ejercicio 9.2");
+        return artists.stream()
+                .sorted(Comparator.comparing(Artist::getName))
+                .dropWhile(artist -> artist.getAlbums().size() > 1)
+                .toList();
     }
 
     /**
@@ -370,6 +379,7 @@ public class StreamExercises {
      *   Optional[Artist{name="The Beatles"}]
      *
      * @return Optional<Artist> con el primer artista que contenga "The"
+     * */
 
     public Optional<Artist> findFirstArtistWithThe() {
         throw new UnsupportedOperationException("Implementar ejercicio 10.1");
