@@ -20,7 +20,16 @@ public class OptionalDemo {
 
     public static void main(String[] args) {
         Optional<Employee> employeeOpt =
-                Optional.of(new Employee("John", "john@example.com"));
+                Optional.of(new Employee("Carmen", "carmen@example.com"));
+
+        // Obtener nombre
+        String name = employeeOpt.map(Employee::name).get();
+        System.out.println(name);
+
+        // Obtener email
+        String email = employeeOpt.map(Employee::email).get();
+        System.out.println(email);
+
 
     }
 }

@@ -382,7 +382,9 @@ public class StreamExercises {
      * */
 
     public Optional<Artist> findFirstArtistWithThe() {
-        throw new UnsupportedOperationException("Implementar ejercicio 10.1");
+        return artists.stream()
+                .filter(artist -> artist.getName().contains("The"))
+                .findFirst();
     }
 
     /**
@@ -392,10 +394,13 @@ public class StreamExercises {
      * Operadores: filter + findAny
      *
      * @return Optional<Artist> con cualquier artista de Jazz
+     * */
 
     public Optional<Artist> findAnyJazzArtist() {
-        throw new UnsupportedOperationException("Implementar ejercicio 10.2");
+        return artists.parallelStream() // CUALQUIERA
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Jazz"))
+                .findAny(); // CUALQUIERA
     }
-    */
+
 
 }

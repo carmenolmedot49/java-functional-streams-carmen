@@ -164,14 +164,14 @@ public class Main {
 
         System.out.println(" ");
         System.out.println("EJERCICIO 10.1 — SENCILLO: Primer artista cuyo nombre contenga la palabra \"The\".");
-        //System.out.println(streamExercises.getPopReproductionStats());
+        System.out.println(streamExercises.findFirstArtistWithThe());
 
 
         // EJERCICIO 10.2 — SENCILLO
 
         System.out.println(" ");
         System.out.println("EJERCICIO 10.2 — SENCILLO: Cualquier artista del género \"Jazz\".");
-        //System.out.println(streamExercises.getPopReproductionStats());
+        System.out.println(streamExercises.findAnyJazzArtist());
 
     }
 }
