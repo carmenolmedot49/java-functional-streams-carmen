@@ -1,10 +1,15 @@
 package com.debuggeandoideas.practices;
 
+import com.debuggeandoideas.data.DBMusic;
+import com.debuggeandoideas.dtos.Album;
+import com.debuggeandoideas.dtos.Artist;
 import com.debuggeandoideas.dtos.Song;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.stream.Collectors;
 
 public class StreamPractice {
 
@@ -26,8 +31,13 @@ public class StreamPractice {
      * @return List<String> nombres ordenados por cantidad de álbumes descendente
      */
     public List<String> getArtistsSortedByAlbumCountDesc() {
-        throw new UnsupportedOperationException("Implementar ejercicio 1");
+        return DBMusic.ARTISTS.stream()
+                .sorted(Comparator.comparingInt(artist -> -artist.getAlbums().size()))
+                .map(Artist::getName)
+                .toList();
+
     }
+
 
     /**
      * EJERCICIO 2 — FÁCIL
@@ -42,7 +52,8 @@ public class StreamPractice {
      * @return boolean — true si hay algún artista de Francia
      */
     public boolean hasArtistFromFrance() {
-        throw new UnsupportedOperationException("Implementar ejercicio 2");
+        return DBMusic.ARTISTS.stream()
+                .anyMatch(artist -> artist.getCountry().equalsIgnoreCase("France"));
     }
 
     /**
@@ -58,7 +69,9 @@ public class StreamPractice {
      * @return Optional<String> con el nombre más largo
      */
     public Optional<String> getLongestArtistName() {
-        throw new UnsupportedOperationException("Implementar ejercicio 3");
+        return DBMusic.ARTISTS.stream()
+                .map(Artist::getName)
+                .max(Comparator.comparingInt(String::length));
     }
 
     /**
@@ -72,7 +85,12 @@ public class StreamPractice {
      * @return List<String> títulos de álbumes post-2000 sin duplicados
      */
     public List<String> getAlbumTitlesAfter2000() {
-        throw new UnsupportedOperationException("Implementar ejercicio 4");
+        return DBMusic.ARTISTS.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .filter(album -> album.getYear() > 2000)
+                .map(Album::getTitle)
+                .distinct()
+                .toList();
     }
 
     /**
@@ -88,7 +106,10 @@ public class StreamPractice {
      * @return Optional<Song> con la canción más reproducida
      */
     public Optional<Song> getMostReproducedSong() {
-        throw new UnsupportedOperationException("Implementar ejercicio 5");
+        return DBMusic.ARTISTS.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .max(Comparator.comparingInt(Song::getReproductions));
     }
 
     /**
@@ -105,7 +126,9 @@ public class StreamPractice {
      * @return boolean — true si todos los artistas de Jazz son de USA
      */
     public boolean noJazzArtistOutsideUSA() {
-        throw new UnsupportedOperationException("Implementar ejercicio 6");
+        return DBMusic.ARTISTS.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Jazz"))
+                .noneMatch(artist -> !artist.getCountry().equalsIgnoreCase("USA"));
     }
 
     /**
@@ -120,7 +143,13 @@ public class StreamPractice {
      * @return List<String> títulos de canciones de más de 5 minutos
      */
     public List<String> getSongsLongerThan5Minutes() {
-        throw new UnsupportedOperationException("Implementar ejercicio 7");
+        return DBMusic.ARTISTS.stream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .filter(song -> song.getDurationSeconds() > 300)
+                .sorted(Comparator.comparingInt(Song::getDurationSeconds).reversed())
+                .map(Song::getTitle)
+                .toList();
     }
 
     /**
@@ -137,7 +166,12 @@ public class StreamPractice {
      * @return OptionalDouble con el promedio de reproducciones del género Rock
      */
     public OptionalDouble getAverageReproductionsRock() {
-        throw new UnsupportedOperationException("Implementar ejercicio 8");
+        return DBMusic.ARTISTS.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Rock"))
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .mapToLong(Song::getReproductions)
+                .average();
     }
 
     /**
@@ -154,7 +188,12 @@ public class StreamPractice {
      * @return long con el total de canciones del género Latin
      */
     public long getTotalLatinSongs() {
-        throw new UnsupportedOperationException("Implementar ejercicio 9");
+        return DBMusic.ARTISTS.stream()
+                .filter(artist -> artist.getGenre().equalsIgnoreCase("Latin"))
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .mapToLong(song -> 1L)
+                .reduce(0L, Long::sum);
     }
 
     /**
@@ -172,6 +211,10 @@ public class StreamPractice {
      * @return long total de reproducciones procesado en paralelo
      */
     public long getTotalReproductionsParallel() {
-        throw new UnsupportedOperationException("Implementar ejercicio 10");
+        return DBMusic.ARTISTS.parallelStream()
+                .flatMap(artist -> artist.getAlbums().stream())
+                .flatMap(album -> album.getSongs().stream())
+                .mapToLong(Song::getReproductions)
+                .sum();
     }
 }
